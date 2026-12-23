@@ -1,3 +1,5 @@
 export { can, defineAccess } from './access.ts'
 export type { AccessDefinition, PermissionGroup, Requirement } from './access.ts'
+export { buildMenu } from './menu.ts'
+export type { MenuItem, MenuOptions } from './menu.ts'
 export type { Locale, Permission, Register, Session, Text } from './register.ts'
