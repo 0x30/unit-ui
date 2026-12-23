@@ -1,0 +1,17 @@
+{
+  "name": "unit-ui",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @unit/admin dev",
+    "build": "pnpm --filter @unit/admin build",
+    "check": "oxlint && pnpm -r typecheck && pnpm -r test"
+  },
+  "devDependencies": {
+    "oxlint": "catalog:"
+  }
+}
