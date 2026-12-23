@@ -14,7 +14,7 @@ function Login() {
   return (
     <main>
       <h1>{t({ zh: '登录', en: 'Sign in' })}</h1>
-      <button onClick={() => enter('admin')}>
+      <button className="primary" onClick={() => enter('admin')}>
         {t({ zh: '以管理员登录', en: 'Sign in as admin' })}
       </button>
       <button onClick={() => enter('support')}>

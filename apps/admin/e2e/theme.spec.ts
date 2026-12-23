@@ -52,3 +52,29 @@ test('换成什么主题色，明暗两种模式下文字都看得清', async ({
   }, pairs)
   expect(unreadable).toEqual([])
 })
+
+test('切换明暗和主题色后立即生效，刷新后仍然有效', async ({ page }) => {
+  const applied = () =>
+    page.evaluate(() => {
+      const { dataset, style } = document.documentElement
+      return [dataset.mode, style.getPropertyValue('--brand')]
+    })
+  await page.goto('/login')
+  await page.getByLabel('明暗').selectOption('深色')
+  await page.getByLabel('铁锈红').check()
+  await expect.poll(applied).toEqual(['dark', '#b4532a'])
+  await page.reload()
+  await expect(page.getByLabel('明暗')).toHaveValue('dark')
+  await expect(page.getByLabel('铁锈红')).toBeChecked()
+  await expect.poll(applied).toEqual(['dark', '#b4532a'])
+})
+
+test('选了深色的人，刷新时不会先闪一下浅色', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByLabel('明暗').selectOption('深色')
+  // 拦下脚本，停在应用启动之前
+  await page.route('**/*.js', (route) => route.abort())
+  await page.reload()
+  await expect(page.locator('#root')).toBeEmpty()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+})

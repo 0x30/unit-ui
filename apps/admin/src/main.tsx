@@ -8,6 +8,7 @@ import { locales } from './locales.ts'
 import { routeTree } from './routeTree.gen.ts'
 import { init } from './session.ts'
 import { views } from './views.tsx'
+import './app.css'
 
 const { router } = createApp({
   name: { zh: '示例后台', en: 'Demo admin' },

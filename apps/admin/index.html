@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>unit admin</title>
+    <script>
+      // 页面显示前先设好明暗，避免选了深色的人刷新时闪一下浅色
+      document.documentElement.dataset.mode = localStorage.getItem('unit.mode') ?? 'system'
+    </script>
   </head>
   <body>
     <div id="root"></div>

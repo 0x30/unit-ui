@@ -1,0 +1,183 @@
+/* 颜色、字体和圆角都取自 @unit/core 的 theme.css，切换主题时一起变 */
+
+.shell {
+  display: grid;
+  grid-template: auto 1fr / 13rem minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.shell > nav {
+  grid-row: 1 / -1;
+  padding: 0.75rem;
+}
+
+.shell > header,
+.entry > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+}
+
+.shell > header,
+.shell > main {
+  border-left: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.shell > header {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.shell > main {
+  overflow-x: auto;
+  padding: 1.5rem;
+}
+
+.shell nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell nav a,
+.shell nav span {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.4375rem 0.625rem;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+
+.shell nav span {
+  color: var(--color-muted);
+}
+
+.shell nav li li a {
+  padding-left: 2.25rem;
+}
+
+.shell nav a:hover {
+  background: var(--color-surface);
+}
+
+.shell nav a[aria-current] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.shell nav svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.entry {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+.entry > main {
+  display: grid;
+  gap: 0.75rem;
+  place-self: start center;
+  width: min(20rem, 100% - 3rem);
+  margin-top: 16vh;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  height: 3rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: start;
+}
+
+th {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+button,
+select {
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+button:hover,
+select:hover {
+  border-color: var(--color-accent-text);
+}
+
+button.primary {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+[role='radiogroup'] {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.swatch {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: currentColor;
+  cursor: pointer;
+}
+
+.swatch:checked {
+  background: radial-gradient(circle closest-side, white 38%, currentColor 46%);
+}
+
+@media (width < 48rem) {
+  .shell {
+    grid-template: auto auto 1fr / minmax(0, 1fr);
+  }
+
+  .shell > nav {
+    grid-row: auto;
+  }
+
+  .shell nav :is(ul, li) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .shell nav li li a {
+    padding-left: 0.625rem;
+  }
+
+  .shell > header,
+  .shell > main {
+    border-left: 0;
+  }
+}
