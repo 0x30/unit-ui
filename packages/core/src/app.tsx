@@ -4,6 +4,7 @@ import {
   notFound,
   redirect,
   rootRouteId,
+  useMatches,
   useRouteContext,
   useRouter,
 } from '@tanstack/react-router'
@@ -17,14 +18,15 @@ import type {
   RouteIds,
   RouterHistory,
 } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { can } from './access.ts'
 import type { Requirement } from './access.ts'
-import { I18nProvider } from './i18n.tsx'
+import { I18nProvider, useI18n } from './i18n.tsx'
 import type { Locales } from './i18n.tsx'
 import { buildMenu } from './menu.ts'
 import type { MenuItem } from './menu.ts'
-import type { Session } from './register.ts'
+import type { Session, Text } from './register.ts'
 
 interface AppContext {
   /** undefined 表示还没执行 init，null 表示未登录。 */
@@ -71,6 +73,8 @@ export const createAppRoot = (
   })
 
 export interface AppOptions<TRouteTree extends AnyRoute> {
+  /** 应用名，显示在浏览器标题里。 */
+  name: Text
   routeTree: TRouteTree
   /** 取当前登录信息，未登录返回 null。 */
   init: () => Promise<Session | null>
@@ -87,8 +91,21 @@ export interface AppOptions<TRouteTree extends AnyRoute> {
   history?: RouterHistory
 }
 
+/** 浏览器标题由当前页面的 title 和应用名组成。 */
+function DocumentTitle({ name }: { name: Text }) {
+  const { t } = useI18n()
+  const page = useMatches({
+    select: (matches) => matches.findLast(({ staticData }) => staticData.title)?.staticData.title,
+  })
+  const title = page ? `${t(page)} · ${t(name)}` : t(name)
+  useEffect(() => {
+    document.title = title
+  }, [title])
+  return null
+}
+
 export function createApp<TRouteTree extends AnyRoute>(options: AppOptions<TRouteTree>) {
-  const { routeTree, init, signIn, locales, views, ...routerOptions } = options
+  const { name, routeTree, init, signIn, locales, views, ...routerOptions } = options
   if (routeTree.options.beforeLoad !== guard) {
     throw new Error('根路由要用 createAppRoot 创建，否则权限检查不会生效')
   }
@@ -109,7 +126,10 @@ export function createApp<TRouteTree extends AnyRoute>(options: AppOptions<TRout
     routeTree,
     context: { session: undefined, signIn, refresh },
     InnerWrap: ({ children }: { children: ReactNode }) => (
-      <I18nProvider locales={locales}>{children}</I18nProvider>
+      <I18nProvider locales={locales}>
+        <DocumentTitle name={name} />
+        {children}
+      </I18nProvider>
     ),
     defaultPendingComponent: pending,
     defaultErrorComponent: function AppError({ error }: { error: Error }) {

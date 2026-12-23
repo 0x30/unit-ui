@@ -39,6 +39,7 @@ function open(languages: string[], url = '/') {
     staticData: { access: 'public', title: { zh: '首页', en: 'Home' }, menu: { order: 1 } },
   })
   const { router } = createApp({
+    name: { zh: '后台', en: 'Admin' },
     routeTree: root.addChildren([home]),
     init: async () => null,
     signIn: '/',
@@ -69,6 +70,7 @@ test('切换后菜单和页面一起更新，下次打开仍然有效', async ()
   choose('English')
   await shows('[Home]3 orders')
   expect(document.documentElement.lang).toBe('en')
+  await vi.waitFor(() => expect(document.title).toBe('Home · Admin'))
   await open(['zh-CN']).shows('[Home]3 orders')
 })
 

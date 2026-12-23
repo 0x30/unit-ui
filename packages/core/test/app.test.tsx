@@ -10,6 +10,7 @@ import { createRoot } from 'react-dom/client'
 import { expect, test, vi } from 'vitest'
 import { createApp, createAppRoot, useAccess, useMenu } from '../src/app.tsx'
 
+const name = { zh: '后台' }
 const locales = { zh: '中文' }
 const views = {
   pending: () => '加载中',
@@ -60,6 +61,7 @@ function open(
     staticData: { access: 'orders.read', title: { zh: '订单' }, menu: { order: 2 } },
   })
   const app = createApp({
+    name,
     routeTree: root.addChildren([login, home, orders]),
     init,
     signIn: '/login',
@@ -120,6 +122,15 @@ test('有权限时正常打开', async () => {
   expect(loadOrders).toHaveBeenCalledOnce()
 })
 
+test('浏览器标题跟随当前页面', async () => {
+  const { app, shows } = open('/', async () => ({ permissions: ['orders.read'] }))
+  const titled = (title: string) => vi.waitFor(() => expect(document.title).toBe(title))
+  await shows('[首页 订单]欢迎')
+  await titled('首页 · 后台')
+  await app.router.navigate({ to: '/orders' })
+  await titled('订单 · 后台')
+})
+
 test('地址不存在时保留布局', async () => {
   const { shows } = open('/nowhere', async () => ({ permissions: [] }))
   await shows('[首页]没有这个页面')
@@ -147,12 +158,12 @@ test('init 失败时显示错误，重试后恢复', async () => {
 test('根路由没用 createAppRoot 时直接报错', () => {
   const routeTree = createRootRoute({ staticData: { access: 'public' } })
   expect(() =>
-    createApp({ routeTree, init: async () => null, signIn: '/', locales, views }),
+    createApp({ name, routeTree, init: async () => null, signIn: '/', locales, views }),
   ).toThrow('createAppRoot')
 })
 
 test('登录页地址写错通不过类型检查', () => {
   const routeTree = createAppRoot(Layout)
   // @ts-expect-error 没有 /signin 这个页面
-  createApp({ routeTree, init: async () => null, signIn: '/signin', locales, views })
+  createApp({ name, routeTree, init: async () => null, signIn: '/signin', locales, views })
 })

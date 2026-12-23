@@ -9,6 +9,7 @@ import { init } from './session.ts'
 import { views } from './views.tsx'
 
 const { router } = createApp({
+  name: { zh: '示例后台', en: 'Demo admin' },
   routeTree,
   init,
   signIn: '/login',
