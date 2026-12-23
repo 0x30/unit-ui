@@ -74,6 +74,10 @@ function Home() {
       </p>
       <p className="entries">
         <Link to="/guide/start">{t({ zh: '开始使用', en: 'Get started' })}</Link>
+        <a href="https://0x30.github.io/unit-ui/demo/">
+          {t({ zh: '打开示例后台', en: 'Open the demo admin' })}
+        </a>
+        <a href="https://github.com/0x30/unit-ui">{'GitHub'}</a>
       </p>
       <table className="effects">
         <thead>

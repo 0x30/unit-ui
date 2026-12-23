@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm typecheck && vite build",
+    "build": "pnpm typecheck && vite build && pnpm build:demo && node scripts/pages.ts",
+    "build:demo": "pnpm --filter @unit/admin exec vite build --base /unit-ui/demo/ --outDir ../site/dist/demo --emptyOutDir",
     "preview": "vite preview",
+    "e2e": "playwright test",
     "typecheck": "tsr generate && tsc --noEmit"
   },
   "dependencies": {
@@ -19,12 +21,14 @@
   },
   "devDependencies": {
     "@mdx-js/mdx": "catalog:",
+    "@playwright/test": "catalog:",
     "@shikijs/rehype": "catalog:",
     "@tanstack/router-cli": "catalog:",
     "@tanstack/router-plugin": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@unit/admin": "workspace:*",
     "@vitejs/plugin-react": "catalog:",
     "remark-gfm": "catalog:",
     "shiki": "catalog:",

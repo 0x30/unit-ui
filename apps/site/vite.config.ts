@@ -32,9 +32,11 @@ const docs: Plugin = {
   },
 }
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
   // GitHub Pages 的地址是 0x30.github.io/unit-ui/
   base: '/unit-ui/',
+  // 预览时和 GitHub Pages 一样只认文件，漏生成的页面才测得出来
+  appType: isPreview ? 'mpa' : 'spa',
   plugins: [tanstackRouter({ autoCodeSplitting: true }), docs, react()],
   resolve: { tsconfigPaths: true },
-})
+}))

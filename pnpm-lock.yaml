@@ -157,6 +157,9 @@ importers:
       '@mdx-js/mdx':
         specifier: 'catalog:'
         version: 3.1.1
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.66.1
       '@shikijs/rehype':
         specifier: 'catalog:'
         version: 4.7.0
@@ -175,6 +178,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
+      '@unit/admin':
+        specifier: workspace:*
+        version: link:../admin
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(vite@8.4.5(@types/node@24.19.5)(jiti@2.7.0))
