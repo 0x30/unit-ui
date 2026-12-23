@@ -1,0 +1,34 @@
+import Example from './i18n/text.tsx'
+import code from './i18n/text.tsx?code'
+
+# 多语言
+
+文字写在用到的地方，每种语言都写上，漏写一种就通不过类型检查。
+
+<Demo code={code}>
+  <Example />
+</Demo>
+
+数量、名字这类会变的内容，像上面这样直接写进模板字符串。
+
+直接写在标签里、没有走 `t` 的文字，比如 `<h1>订单</h1>`，`pnpm check` 也会报错。
+
+## 切换语言
+
+页面上放一个 `<LocaleSelect />` 就能切换，它来自 `@unit/ui`。第一次打开时按浏览器的语言选，切换后会记住。
+
+想自己做切换的样子，用 `useI18n()` 里的 `locale`、`locales` 和 `setLocale`。
+
+## 增加一种语言
+
+在 `apps/admin/src/locales.ts` 里加上它：
+
+```ts
+export const locales = { zh: '中文', en: 'English', pt: 'Português' } as const
+```
+
+再运行 `pnpm check`，缺翻译的地方会全部列出来，包括组件库里的文字，照着补齐就行。
+
+这个网站也用同一套组件。不需要它的话，先把 `apps/site` 删掉，否则它也要加上这种语言。
+
+排在第一的是默认语言，浏览器的语言都不支持时用它。

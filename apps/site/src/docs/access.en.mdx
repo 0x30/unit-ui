@@ -1,0 +1,59 @@
+import Example from './access/can.tsx'
+import code from './access/can.tsx?code'
+
+# Access
+
+Declare each permission once in `apps/admin/src/access.ts`. Pages, buttons and the Roles page all read from it, and a misspelled code fails the check.
+
+## Declare
+
+```ts
+export const access = defineAccess({
+  orders: {
+    label: { zh: '订单', en: 'Orders' },
+    actions: {
+      read: { zh: '查看订单', en: 'View orders' },
+      refund: { zh: '退款', en: 'Refund' },
+    },
+  },
+})
+```
+
+A code is “module.action”, so this declares `orders.read` and `orders.refund`.
+
+## Use it
+
+| Where | Write | Without the permission |
+| --- | --- | --- |
+| Page | `staticData: { access: 'orders.read' }` | Not in the menu, and the address won’t open it |
+| Button | `<Button access="orders.refund">` | Not shown |
+| Anything else | `can('orders.refund')` | Up to you |
+
+`can` comes from `useAccess()`. Switch the account at the top to Support and the hint below changes:
+
+<Demo code={code}>
+  <Example />
+</Demo>
+
+## Sign-in
+
+`init` in `apps/admin/src/session.ts` returns the person signed in and their permission codes, or `null` if nobody is. It runs first when the app opens.
+
+The demo admin keeps the account in the browser. With a backend, request it instead:
+
+```ts
+export async function init(): Promise<Account | null> {
+  const response = await fetch('/api/me')
+  if (response.status === 401) return null
+  if (!response.ok) throw new Error('HTTP ' + response.status)
+  return response.json()
+}
+```
+
+People who aren’t signed in are sent to the sign-in page first, then back to where they were going.
+
+Call `refresh()` from `useAccess()` after signing in or out, or when permissions change. It runs `init` again, then updates the menu, the buttons and the current page.
+
+## Check on the server too
+
+Access here only decides what the interface shows. It can’t stop requests sent straight to your backend, so check the same codes there on every endpoint.

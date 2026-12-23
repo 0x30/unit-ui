@@ -1,0 +1,40 @@
+import Colors from './theme/colors.tsx'
+
+# Themes
+
+Give each accent one color. Backgrounds, text, borders and buttons are all derived from it, and text stays readable in light and dark whatever the color.
+
+## Accent colors
+
+The choices live in `apps/admin/src/accents.ts`. The first is the default:
+
+```ts
+export const accents: Accents = {
+  petrol: { label: { zh: '石油蓝', en: 'Petrol' }, color: '#0b6e7f' },
+  rust: { label: { zh: '铁锈红', en: 'Rust' }, color: '#b4532a' },
+}
+```
+
+## Write styles
+
+Use these variables for every color, and your styles change with the theme.
+
+<Colors />
+
+Fonts are `--font-body` and `--font-code`, and the corner radius is `--radius`.
+
+```css
+.card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+```
+
+Your own styles win over the framework’s, so override anything you want to look different.
+
+## Switch themes
+
+Add `<ThemeSelect />` to switch between light, dark, the system setting and the accent colors. It follows the system by default and remembers the choice.
+
+To build your own switcher, use `useTheme()`.

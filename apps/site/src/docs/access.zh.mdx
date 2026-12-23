@@ -1,0 +1,59 @@
+import Example from './access/can.tsx'
+import code from './access/can.tsx?code'
+
+# 权限
+
+权限只在 `apps/admin/src/access.ts` 里声明一次，页面、按钮和角色权限页都从这里取。写错权限码，检查会报错。
+
+## 声明
+
+```ts
+export const access = defineAccess({
+  orders: {
+    label: { zh: '订单', en: 'Orders' },
+    actions: {
+      read: { zh: '查看订单', en: 'View orders' },
+      refund: { zh: '退款', en: 'Refund' },
+    },
+  },
+})
+```
+
+权限码是“模块.操作”，上面声明了 `orders.read` 和 `orders.refund`。
+
+## 用在哪里
+
+| 位置 | 写法 | 没有权限的人 |
+| --- | --- | --- |
+| 页面 | `staticData: { access: 'orders.read' }` | 菜单里看不到，直接输入地址也打不开 |
+| 按钮 | `<Button access="orders.refund">` | 看不到这个按钮 |
+| 其他内容 | `can('orders.refund')` | 显示什么由你决定 |
+
+`can` 从 `useAccess()` 里取。把顶部的账号换成客服，下面的提示会变：
+
+<Demo code={code}>
+  <Example />
+</Demo>
+
+## 登录
+
+`apps/admin/src/session.ts` 里的 `init` 返回当前登录的人和他的权限码，没登录就返回 `null`。应用打开时会先执行它。
+
+示例后台把账号存在浏览器里。接后端时，换成请求接口：
+
+```ts
+export async function init(): Promise<Account | null> {
+  const response = await fetch('/api/me')
+  if (response.status === 401) return null
+  if (!response.ok) throw new Error('HTTP ' + response.status)
+  return response.json()
+}
+```
+
+没登录的人打开需要权限的页面，会先转到登录页，登录后再回到原来的页面。
+
+登录、退出或权限有变化时，调用 `useAccess()` 里的 `refresh()`。它会重新执行 `init`，再更新菜单、按钮和当前页面。
+
+## 后端也要检查
+
+这里的权限只决定界面上显示什么，拦不住直接发到后端的请求。后端的每个接口，都要用同样的权限码再检查一遍。

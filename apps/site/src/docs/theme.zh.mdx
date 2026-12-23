@@ -1,0 +1,40 @@
+import Colors from './theme/colors.tsx'
+
+# 主题
+
+每个主题色只写一个颜色，背景、文字、边框和按钮的颜色都由它推出来。换成什么颜色，浅色和深色下的文字都看得清。
+
+## 主题色
+
+可选的主题色在 `apps/admin/src/accents.ts` 里，第一个是默认色：
+
+```ts
+export const accents: Accents = {
+  petrol: { label: { zh: '石油蓝', en: 'Petrol' }, color: '#0b6e7f' },
+  rust: { label: { zh: '铁锈红', en: 'Rust' }, color: '#b4532a' },
+}
+```
+
+## 写样式
+
+样式里的颜色都用下面这些变量，切换主题时会一起变。
+
+<Colors />
+
+字体用 `--font-body` 和 `--font-code`，圆角用 `--radius`。
+
+```css
+.card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+```
+
+自己写的样式比框架的优先，想改框架自带的样子，直接覆盖就行。
+
+## 切换主题
+
+页面上放一个 `<ThemeSelect />`，就能切换浅色、深色、跟随系统和主题色。默认跟随系统，切换后会记住。
+
+想自己做切换的样子，用 `useTheme()`。
