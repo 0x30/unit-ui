@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useAccess } from '@unit/core'
+import { useAccess, useI18n } from '@unit/core'
 import { signIn } from '@/session.ts'
 
 export const Route = createFileRoute('/login')({
@@ -9,12 +9,17 @@ export const Route = createFileRoute('/login')({
 
 function Login() {
   const { refresh } = useAccess()
+  const { t } = useI18n()
   const enter = (account: string) => signIn(account).then(refresh)
   return (
     <main>
-      <h1>登录</h1>
-      <button onClick={() => enter('admin')}>以管理员登录</button>
-      <button onClick={() => enter('support')}>以客服登录</button>
+      <h1>{t({ zh: '登录', en: 'Sign in' })}</h1>
+      <button onClick={() => enter('admin')}>
+        {t({ zh: '以管理员登录', en: 'Sign in as admin' })}
+      </button>
+      <button onClick={() => enter('support')}>
+        {t({ zh: '以客服登录', en: 'Sign in as support' })}
+      </button>
     </main>
   )
 }

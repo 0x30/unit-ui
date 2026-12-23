@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { useAccess } from '@unit/core'
+import { useAccess, useI18n } from '@unit/core'
 import { ReceiptText } from 'lucide-react'
 import { listOrders, refundOrder } from '@/orders.ts'
 
@@ -15,19 +15,20 @@ export const Route = createFileRoute('/orders')({
 
 function Orders() {
   const { can } = useAccess()
+  const { t } = useI18n()
   const { invalidate } = useRouter()
   const orders = Route.useLoaderData()
   return (
     <>
-      <h1>订单</h1>
+      <h1>{t({ zh: '订单', en: 'Orders' })}</h1>
       <table>
         <thead>
           <tr>
-            <th>订单号</th>
-            <th>客户</th>
-            <th>金额</th>
-            <th>状态</th>
-            <th>操作</th>
+            <th>{t({ zh: '订单号', en: 'Order' })}</th>
+            <th>{t({ zh: '客户', en: 'Customer' })}</th>
+            <th>{t({ zh: '金额', en: 'Amount' })}</th>
+            <th>{t({ zh: '状态', en: 'Status' })}</th>
+            <th>{t({ zh: '操作', en: 'Actions' })}</th>
           </tr>
         </thead>
         <tbody>
@@ -36,10 +37,12 @@ function Orders() {
               <td>{id}</td>
               <td>{customer}</td>
               <td>{amount}</td>
-              <td>{refunded ? '已退款' : '已付款'}</td>
+              <td>{t(refunded ? { zh: '已退款', en: 'Refunded' } : { zh: '已付款', en: 'Paid' })}</td>
               <td>
                 {can('orders.refund') && !refunded && (
-                  <button onClick={() => refundOrder(id).then(() => invalidate())}>退款</button>
+                  <button onClick={() => refundOrder(id).then(() => invalidate())}>
+                    {t({ zh: '退款', en: 'Refund' })}
+                  </button>
                 )}
               </td>
             </tr>

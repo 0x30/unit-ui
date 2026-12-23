@@ -8,8 +8,8 @@ interface Account {
 
 // 示例账号存在浏览器里。接后端时，把下面三个函数换成请求接口
 const accounts: Record<string, Account> = {
-  admin: { name: '管理员', permissions: access.codes },
-  support: { name: '客服', permissions: ['orders.read'] },
+  admin: { name: 'Ada', permissions: access.codes },
+  support: { name: 'Ben', permissions: ['orders.read'] },
 }
 
 const KEY = 'unit-admin.account'
