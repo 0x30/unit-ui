@@ -13,6 +13,7 @@
   "dependencies": {
     "@tanstack/react-router": "catalog:",
     "@unit/core": "workspace:*",
+    "@unit/ui": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

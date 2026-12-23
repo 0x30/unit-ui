@@ -74,6 +74,9 @@ importers:
       '@unit/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@unit/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       lucide-react:
         specifier: 'catalog:'
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)

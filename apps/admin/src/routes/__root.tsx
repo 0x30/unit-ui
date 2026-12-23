@@ -1,6 +1,7 @@
 import { Link, Outlet } from '@tanstack/react-router'
 import { createAppRoot, useAccess, useI18n, useMenu } from '@unit/core'
 import type { MenuItem } from '@unit/core'
+import { Button } from '@unit/ui'
 import { LocaleSelect } from '@/locale-select.tsx'
 import { signOut } from '@/session.ts'
 import { ThemeSelect } from '@/theme-select.tsx'
@@ -31,9 +32,9 @@ function Layout() {
         <LocaleSelect />
         <ThemeSelect />
         <span>{session.name}</span>
-        <button onClick={() => signOut().then(refresh)}>
+        <Button onClick={() => signOut().then(refresh)}>
           {t({ zh: '退出登录', en: 'Sign out' })}
-        </button>
+        </Button>
       </header>
       <main>
         <Outlet />

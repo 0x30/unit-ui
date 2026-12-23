@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { AnyRoute } from '@tanstack/react-router'
 import { useI18n } from '@unit/core'
 import type { AppOptions } from '@unit/core'
+import { Button } from '@unit/ui'
 
 type Views = AppOptions<AnyRoute>['views']
 
@@ -16,7 +17,7 @@ const Failed: Views['error'] = ({ error, retry }) => {
     <section role="alert">
       <h1>{t({ zh: '页面没有加载出来', en: 'This page didn’t load' })}</h1>
       <p>{error.message}</p>
-      <button onClick={retry}>{t({ zh: '重试', en: 'Try again' })}</button>
+      <Button onClick={retry}>{t({ zh: '重试', en: 'Try again' })}</Button>
     </section>
   )
 }

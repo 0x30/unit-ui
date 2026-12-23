@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useAccess, useI18n } from '@unit/core'
+import { Button } from '@unit/ui'
 import { signIn } from '@/session.ts'
 
 export const Route = createFileRoute('/login')({
@@ -14,12 +15,12 @@ function Login() {
   return (
     <main>
       <h1>{t({ zh: '登录', en: 'Sign in' })}</h1>
-      <button className="primary" onClick={() => enter('admin')}>
+      <Button variant="primary" onClick={() => enter('admin')}>
         {t({ zh: '以管理员登录', en: 'Sign in as admin' })}
-      </button>
-      <button onClick={() => enter('support')}>
+      </Button>
+      <Button onClick={() => enter('support')}>
         {t({ zh: '以客服登录', en: 'Sign in as support' })}
-      </button>
+      </Button>
     </main>
   )
 }

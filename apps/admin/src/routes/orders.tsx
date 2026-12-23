@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { useAccess, useI18n } from '@unit/core'
+import { useI18n } from '@unit/core'
+import { Button } from '@unit/ui'
 import { ReceiptText } from 'lucide-react'
 import { listOrders, refundOrder } from '@/orders.ts'
 
@@ -14,7 +15,6 @@ export const Route = createFileRoute('/orders')({
 })
 
 function Orders() {
-  const { can } = useAccess()
   const { t } = useI18n()
   const { invalidate } = useRouter()
   const orders = Route.useLoaderData()
@@ -39,10 +39,13 @@ function Orders() {
               <td>{amount}</td>
               <td>{t(refunded ? { zh: '已退款', en: 'Refunded' } : { zh: '已付款', en: 'Paid' })}</td>
               <td>
-                {can('orders.refund') && !refunded && (
-                  <button onClick={() => refundOrder(id).then(() => invalidate())}>
+                {!refunded && (
+                  <Button
+                    access="orders.refund"
+                    onClick={() => refundOrder(id).then(() => invalidate())}
+                  >
                     {t({ zh: '退款', en: 'Refund' })}
-                  </button>
+                  </Button>
                 )}
               </td>
             </tr>
