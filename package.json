@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @unit/admin dev",
+    "site": "pnpm --filter @unit/site dev",
     "build": "pnpm --filter @unit/admin build",
     "e2e": "pnpm --filter @unit/admin e2e",
     "check": "oxlint && pnpm -r typecheck && pnpm -r test"

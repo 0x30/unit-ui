@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="给 AI 写管理后台用的 React 框架" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>unit-ui</title>
+    <script>
+      // 页面显示前先设好明暗，避免选了深色的人刷新时闪一下浅色
+      document.documentElement.dataset.mode = localStorage.getItem('unit.mode') ?? 'system'
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
