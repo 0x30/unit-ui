@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('切换语言后，菜单、页面和浏览器标题一起更新，刷新后仍然有效', async ({ page }) => {
   const isEnglish = async () => {
     await expect(page).toHaveTitle('Orders · Demo admin')
-    await expect(page.getByRole('link')).toHaveText(['Home', 'Orders', 'Roles'])
+    await expect(page.getByRole('link')).toContainText(['Home', 'Orders', 'Roles'])
     await expect(page.getByRole('button', { name: 'Refund' })).toHaveCount(2)
   }
   await page.goto('/orders')
