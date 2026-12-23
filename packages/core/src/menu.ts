@@ -1,4 +1,4 @@
-import type { AnyRoute } from '@tanstack/react-router'
+import type { AnyRoute, RegisteredRouter, RouteById, RouteIds } from '@tanstack/react-router'
 import type { ComponentType } from 'react'
 import { can } from './access.ts'
 import type { Requirement } from './access.ts'
@@ -21,9 +21,15 @@ declare module '@tanstack/react-router' {
   }
 }
 
+/** 带参数的页面没有固定地址，不能进菜单。 */
+type MenuPath = Exclude<
+  RouteById<RegisteredRouter['routeTree'], RouteIds<RegisteredRouter['routeTree']>>['fullPath'],
+  `${string}$${string}`
+>
+
 export interface MenuItem {
   id: string
-  to: string
+  to: MenuPath
   title: Text
   order: number
   icon: MenuOptions['icon']

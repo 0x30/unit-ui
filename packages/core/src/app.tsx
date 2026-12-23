@@ -8,7 +8,10 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import type {
+  AnyContext,
   AnyRoute,
+  Register,
+  RootRoute,
   RouteById,
   RouteComponent,
   RouteIds,
@@ -56,8 +59,10 @@ async function guard({ context, location, matches }: GuardOptions): Promise<void
 }
 
 /** 根路由必须用它创建，权限检查就挂在这里。 */
-export const createAppRoot = (component: RouteComponent) =>
-  createRootRouteWithContext<AppContext>()({
+export const createAppRoot = (
+  component: RouteComponent,
+): RootRoute<Register, undefined, AppContext, AnyContext, typeof guard> =>
+  createRootRouteWithContext<AppContext>()<Register, AnyContext, typeof guard>({
     component,
     beforeLoad: guard,
     staticData: { access: 'public' },
