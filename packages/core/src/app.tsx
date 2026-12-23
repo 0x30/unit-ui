@@ -131,6 +131,8 @@ export function createApp<TRouteTree extends AnyRoute>(options: AppOptions<TRout
     ...routerOptions,
     routeTree,
     context: { session: undefined, signIn, refresh },
+    // 更新数据、返回上一页时，停在原来的位置
+    scrollRestoration: true,
     InnerWrap: ({ children }: { children: ReactNode }) => (
       <I18nProvider locales={locales}>
         <ThemeProvider accents={accents}>
