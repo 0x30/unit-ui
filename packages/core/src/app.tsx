@@ -17,9 +17,11 @@ import type {
   RouteIds,
   RouterHistory,
 } from '@tanstack/react-router'
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { can } from './access.ts'
 import type { Requirement } from './access.ts'
+import { I18nProvider } from './i18n.tsx'
+import type { Locales } from './i18n.tsx'
 import { buildMenu } from './menu.ts'
 import type { MenuItem } from './menu.ts'
 import type { Session } from './register.ts'
@@ -74,6 +76,7 @@ export interface AppOptions<TRouteTree extends AnyRoute> {
   init: () => Promise<Session | null>
   /** 登录页。未登录的访问会转到这里，登录后调用 refresh 就会回到原地址。 */
   signIn: RouteById<TRouteTree, RouteIds<TRouteTree>>['fullPath']
+  locales: Locales
   views: {
     pending: ComponentType
     error: ComponentType<{ error: Error; retry: () => void }>
@@ -85,7 +88,7 @@ export interface AppOptions<TRouteTree extends AnyRoute> {
 }
 
 export function createApp<TRouteTree extends AnyRoute>(options: AppOptions<TRouteTree>) {
-  const { routeTree, init, signIn, views, ...routerOptions } = options
+  const { routeTree, init, signIn, locales, views, ...routerOptions } = options
   if (routeTree.options.beforeLoad !== guard) {
     throw new Error('根路由要用 createAppRoot 创建，否则权限检查不会生效')
   }
@@ -105,6 +108,9 @@ export function createApp<TRouteTree extends AnyRoute>(options: AppOptions<TRout
     ...routerOptions,
     routeTree,
     context: { session: undefined, signIn, refresh },
+    InnerWrap: ({ children }: { children: ReactNode }) => (
+      <I18nProvider locales={locales}>{children}</I18nProvider>
+    ),
     defaultPendingComponent: pending,
     defaultErrorComponent: function AppError({ error }: { error: Error }) {
       const { invalidate } = useRouter()

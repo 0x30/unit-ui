@@ -14,7 +14,7 @@ export type Session = Register extends { init: () => Promise<infer S> }
   ? NonNullable<S> & BaseSession
   : BaseSession
 
-export type Locale = Register extends { locales: readonly (infer L extends string)[] } ? L : string
+export type Locale = Register extends { locales: infer L } ? keyof L & string : string
 
 /** 界面文字。每种语言都要写，漏一种就是类型错误。 */
 export type Text = Readonly<Record<Locale, string>>
