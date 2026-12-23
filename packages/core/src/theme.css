@@ -1,6 +1,6 @@
 @import '@fontsource/b612/400.css';
 @import '@fontsource/b612/700.css';
-@import '@fontsource/b612-mono/400.css';
+@import '@fontsource/fira-mono/400.css';
 
 /* 全部放进 unit 层，应用自己写的样式总是优先 */
 @layer unit {
@@ -49,7 +49,7 @@
     );
 
     --font-body: B612, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-    --font-code: 'B612 Mono', monospace;
+    --font-code: 'Fira Mono', monospace;
     --radius: 6px;
   }
 

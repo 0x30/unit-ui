@@ -28,6 +28,6 @@
   },
   "dependencies": {
     "@fontsource/b612": "catalog:",
-    "@fontsource/b612-mono": "catalog:"
+    "@fontsource/fira-mono": "catalog:"
   }
 }
