@@ -1,0 +1,80 @@
+# Getting started
+
+unit-ui is not on npm yet. For now, use the repository as a template and add your pages to the demo admin.
+
+## Run it
+
+You need Node.js 24 or later and pnpm.
+
+```sh
+git clone https://github.com/0x30/unit-ui.git my-admin
+cd my-admin
+pnpm install
+pnpm dev
+```
+
+Open [localhost:5173](http://localhost:5173). Sign in as admin, then as support, and compare the menu and buttons each one sees.
+
+## What’s inside
+
+| Path | What it holds |
+| --- | --- |
+| `apps/admin` | The demo admin. Add your pages here |
+| `apps/site` | This website |
+| `packages/core` | Routes, access, languages and themes |
+| `packages/ui` | Components |
+
+## Add a page
+
+Take coupons as an example. Declare the permission in `apps/admin/src/access.ts`:
+
+```ts
+export const access = defineAccess({
+  coupons: {
+    label: { zh: '优惠券', en: 'Coupons' },
+    actions: {
+      read: { zh: '查看优惠券', en: 'View coupons' },
+    },
+  },
+  // keep the existing permissions
+})
+```
+
+Then create `apps/admin/src/routes/coupons.tsx`:
+
+```tsx
+import { createFileRoute } from '@tanstack/react-router'
+import { useI18n } from '@unit/core'
+import { TicketPercent } from 'lucide-react'
+
+export const Route = createFileRoute('/coupons')({
+  component: Coupons,
+  staticData: {
+    access: 'coupons.read',
+    title: { zh: '优惠券', en: 'Coupons' },
+    menu: { order: 20, icon: TicketPercent },
+  },
+})
+
+function Coupons() {
+  const { t } = useI18n()
+  return <h1>{t({ zh: '优惠券', en: 'Coupons' })}</h1>
+}
+```
+
+Save, and “Coupons” appears in the menu. Only people with `coupons.read` can see or open it. For the other page settings, see [Routes and menu](/guide/routes).
+
+## Check your work
+
+```sh
+pnpm check
+pnpm e2e
+```
+
+`pnpm check` catches a missing `access`, a misspelled permission code and untranslated text.
+
+`pnpm e2e` tries sign-in, access, languages and themes in a real browser. Before the first run, download one:
+
+```sh
+pnpm --filter @unit/admin exec playwright install chromium
+```

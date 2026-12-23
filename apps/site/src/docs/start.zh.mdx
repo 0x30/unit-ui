@@ -1,0 +1,80 @@
+# 开始使用
+
+unit-ui 还没有发布到 npm。现在的用法是把仓库当模板，在示例后台里加自己的页面。
+
+## 运行
+
+需要 Node.js 24 或更高版本，以及 pnpm。
+
+```sh
+git clone https://github.com/0x30/unit-ui.git my-admin
+cd my-admin
+pnpm install
+pnpm dev
+```
+
+打开 [localhost:5173](http://localhost:5173)，分别用管理员和客服登录，对比两个账号看到的菜单和按钮。
+
+## 目录
+
+| 位置 | 内容 |
+| --- | --- |
+| `apps/admin` | 示例后台，在这里加页面 |
+| `apps/site` | 这个网站 |
+| `packages/core` | 路由、权限、多语言和主题 |
+| `packages/ui` | 组件 |
+
+## 加一个页面
+
+以优惠券为例。先在 `apps/admin/src/access.ts` 里声明权限：
+
+```ts
+export const access = defineAccess({
+  coupons: {
+    label: { zh: '优惠券', en: 'Coupons' },
+    actions: {
+      read: { zh: '查看优惠券', en: 'View coupons' },
+    },
+  },
+  // 原来的权限保留
+})
+```
+
+再新建 `apps/admin/src/routes/coupons.tsx`：
+
+```tsx
+import { createFileRoute } from '@tanstack/react-router'
+import { useI18n } from '@unit/core'
+import { TicketPercent } from 'lucide-react'
+
+export const Route = createFileRoute('/coupons')({
+  component: Coupons,
+  staticData: {
+    access: 'coupons.read',
+    title: { zh: '优惠券', en: 'Coupons' },
+    menu: { order: 20, icon: TicketPercent },
+  },
+})
+
+function Coupons() {
+  const { t } = useI18n()
+  return <h1>{t({ zh: '优惠券', en: 'Coupons' })}</h1>
+}
+```
+
+保存后，菜单里就多了“优惠券”，只有拿到 `coupons.read` 权限的人能看到和打开。页面还能设置什么，见[路由和菜单](/guide/routes)。
+
+## 检查
+
+```sh
+pnpm check
+pnpm e2e
+```
+
+`pnpm check` 会拦下漏写的 `access`、写错的权限码和没翻译的文字。
+
+`pnpm e2e` 在真实浏览器里检查登录、权限、语言和主题。第一次运行前，先下载浏览器：
+
+```sh
+pnpm --filter @unit/admin exec playwright install chromium
+```

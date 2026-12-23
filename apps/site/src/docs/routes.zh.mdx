@@ -1,0 +1,84 @@
+# 路由和菜单
+
+一个页面一个文件，放在 `apps/admin/src/routes` 里，文件名就是地址。
+
+| 文件 | 地址 |
+| --- | --- |
+| `index.tsx` | `/` |
+| `orders.tsx` | `/orders` |
+| `orders_.$id.tsx` | `/orders/A1024` |
+| `_settings/roles.tsx` | `/roles` |
+
+`pnpm dev` 和 `pnpm check` 会自动更新 `src/routeTree.gen.ts`。不用手动改它，和页面一起提交就行。
+
+路由用的是 [TanStack Router](https://tanstack.com/router/latest)，加载数据、读取地址参数这些写法和它一样。
+
+## 页面设置
+
+谁能打开、叫什么、进不进菜单，都写在页面自己的 `staticData` 里。
+
+```tsx
+export const Route = createFileRoute('/orders')({
+  component: Orders,
+  staticData: {
+    access: 'orders.read',
+    title: { zh: '订单', en: 'Orders' },
+    menu: { order: 10, icon: ReceiptText },
+  },
+})
+```
+
+| 设置 | 说明 |
+| --- | --- |
+| `access` | 谁能打开，必须写。可以是权限码、`'signedIn'`（登录就行）或 `'public'`（所有人） |
+| `title` | 页面的名字，用在菜单和浏览器标题上 |
+| `menu` | 写了才进菜单。`order` 小的排在前面，`icon` 可以不写 |
+
+## 详情页
+
+详情页不写 `menu`，就不会出现在菜单里。文件名里 `orders` 后面的下划线表示单独显示，不嵌在订单列表里。
+
+```tsx
+// src/routes/orders_.$id.tsx
+export const Route = createFileRoute('/orders_/$id')({
+  component: OrderDetail,
+  staticData: {
+    access: 'orders.read',
+    title: { zh: '订单详情', en: 'Order details' },
+  },
+})
+
+function OrderDetail() {
+  const { id } = Route.useParams()
+  return <h1>{id}</h1>
+}
+```
+
+从列表链接过去：
+
+```tsx
+<Link to="/orders/$id" params={{ id }}>{id}</Link>
+```
+
+停在详情页时，菜单里的“订单”仍然是选中状态。
+
+## 菜单分组
+
+下划线开头的目录是一个分组，不会出现在地址里。分组的名字和图标写在目录里的 `route.tsx`：
+
+```tsx
+// src/routes/_settings/route.tsx
+export const Route = createFileRoute('/_settings')({
+  staticData: {
+    access: 'signedIn',
+    title: { zh: '系统设置', en: 'Settings' },
+    menu: { order: 90, icon: Settings },
+  },
+})
+```
+
+分组的 `access` 对里面的页面同样生效。里面的页面都打不开时，分组也不显示。
+
+## 显示菜单
+
+`useMenu()` 返回当前账号能看到的菜单，已经排好序。示例后台在 `src/routes/__root.tsx` 里显示它，样子可以随意改。

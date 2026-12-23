@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useAccess, useI18n } from '@unit/core'
 import { Button } from '@unit/ui'
 import { ReceiptText } from 'lucide-react'
@@ -71,6 +71,9 @@ function Home() {
           zh: 'unit-ui 是给 AI 写管理后台用的 React 框架。加一个页面只有一种写法，漏写权限或翻译，检查会当场报错。',
           en: 'unit-ui is a React framework for admin panels that AI writes. There is one way to add a page, and a missing permission or translation fails the check right away.',
         })}
+      </p>
+      <p className="entries">
+        <Link to="/guide/start">{t({ zh: '开始使用', en: 'Get started' })}</Link>
       </p>
       <table className="effects">
         <thead>

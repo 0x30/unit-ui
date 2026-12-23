@@ -1,0 +1,84 @@
+# Routes and menu
+
+Each page is one file in `apps/admin/src/routes`, and the file name is its address.
+
+| File | Address |
+| --- | --- |
+| `index.tsx` | `/` |
+| `orders.tsx` | `/orders` |
+| `orders_.$id.tsx` | `/orders/A1024` |
+| `_settings/roles.tsx` | `/roles` |
+
+`pnpm dev` and `pnpm check` keep `src/routeTree.gen.ts` up to date. Don’t edit it by hand, but do commit it with your pages.
+
+Routing is [TanStack Router](https://tanstack.com/router/latest). Loading data and reading URL parameters work the same way.
+
+## Page settings
+
+Who can open a page, what it is called and whether it is in the menu all live in its own `staticData`.
+
+```tsx
+export const Route = createFileRoute('/orders')({
+  component: Orders,
+  staticData: {
+    access: 'orders.read',
+    title: { zh: '订单', en: 'Orders' },
+    menu: { order: 10, icon: ReceiptText },
+  },
+})
+```
+
+| Setting | Description |
+| --- | --- |
+| `access` | Who can open it. Required. A permission code, `'signedIn'` (anyone signed in) or `'public'` (everyone) |
+| `title` | The page name, used in the menu and the browser title |
+| `menu` | Adds the page to the menu. Lower `order` comes first, and `icon` is optional |
+
+## Detail pages
+
+Leave out `menu` to keep a detail page off the menu. The underscore after `orders` makes it a page of its own, outside the order list.
+
+```tsx
+// src/routes/orders_.$id.tsx
+export const Route = createFileRoute('/orders_/$id')({
+  component: OrderDetail,
+  staticData: {
+    access: 'orders.read',
+    title: { zh: '订单详情', en: 'Order details' },
+  },
+})
+
+function OrderDetail() {
+  const { id } = Route.useParams()
+  return <h1>{id}</h1>
+}
+```
+
+Link to it from the list:
+
+```tsx
+<Link to="/orders/$id" params={{ id }}>{id}</Link>
+```
+
+“Orders” stays selected in the menu while a detail page is open.
+
+## Menu groups
+
+A folder that starts with an underscore is a group, and it does not show up in the address. Put the group’s name and icon in its `route.tsx`:
+
+```tsx
+// src/routes/_settings/route.tsx
+export const Route = createFileRoute('/_settings')({
+  staticData: {
+    access: 'signedIn',
+    title: { zh: '系统设置', en: 'Settings' },
+    menu: { order: 90, icon: Settings },
+  },
+})
+```
+
+The group’s `access` also applies to the pages inside it. If someone can’t open any of them, the group is hidden too.
+
+## Show the menu
+
+`useMenu()` returns the menu for the current account, already sorted. The demo admin renders it in `src/routes/__root.tsx`, and you can change how it looks.

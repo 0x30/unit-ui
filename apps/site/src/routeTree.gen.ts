@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ComponentsRouteRouteImport } from './routes/_components/route'
+import { Route as GuideRouteRouteImport } from './routes/_guide/route'
 import { Route as ComponentsComponentsButtonRouteImport } from './routes/_components/components.button'
+import { Route as GuideGuideRoutesRouteImport } from './routes/_guide/guide.routes'
+import { Route as GuideGuideStartRouteImport } from './routes/_guide/guide.start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,38 +25,67 @@ const ComponentsRouteRoute = ComponentsRouteRouteImport.update({
   id: '/_components',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuideRouteRoute = GuideRouteRouteImport.update({
+  id: '/_guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ComponentsComponentsButtonRoute =
   ComponentsComponentsButtonRouteImport.update({
     id: '/components/button',
     path: '/components/button',
     getParentRoute: () => ComponentsRouteRoute,
   } as any)
+const GuideGuideRoutesRoute = GuideGuideRoutesRouteImport.update({
+  id: '/guide/routes',
+  path: '/guide/routes',
+  getParentRoute: () => GuideRouteRoute,
+} as any)
+const GuideGuideStartRoute = GuideGuideStartRouteImport.update({
+  id: '/guide/start',
+  path: '/guide/start',
+  getParentRoute: () => GuideRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/components/button': typeof ComponentsComponentsButtonRoute
+  '/guide/routes': typeof GuideGuideRoutesRoute
+  '/guide/start': typeof GuideGuideStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/components/button': typeof ComponentsComponentsButtonRoute
+  '/guide/routes': typeof GuideGuideRoutesRoute
+  '/guide/start': typeof GuideGuideStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_components': typeof ComponentsRouteRouteWithChildren
+  '/_guide': typeof GuideRouteRouteWithChildren
   '/_components/components/button': typeof ComponentsComponentsButtonRoute
+  '/_guide/guide/routes': typeof GuideGuideRoutesRoute
+  '/_guide/guide/start': typeof GuideGuideStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/components/button'
+  fullPaths: '/' | '/components/button' | '/guide/routes' | '/guide/start'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/components/button'
-  id: '__root__' | '/' | '/_components' | '/_components/components/button'
+  to: '/' | '/components/button' | '/guide/routes' | '/guide/start'
+  id:
+    | '__root__'
+    | '/'
+    | '/_components'
+    | '/_guide'
+    | '/_components/components/button'
+    | '/_guide/guide/routes'
+    | '/_guide/guide/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ComponentsRouteRoute: typeof ComponentsRouteRouteWithChildren
+  GuideRouteRoute: typeof GuideRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -72,12 +104,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComponentsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_guide': {
+      id: '/_guide'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof GuideRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_components/components/button': {
       id: '/_components/components/button'
       path: '/components/button'
       fullPath: '/components/button'
       preLoaderRoute: typeof ComponentsComponentsButtonRouteImport
       parentRoute: typeof ComponentsRouteRoute
+    }
+    '/_guide/guide/routes': {
+      id: '/_guide/guide/routes'
+      path: '/guide/routes'
+      fullPath: '/guide/routes'
+      preLoaderRoute: typeof GuideGuideRoutesRouteImport
+      parentRoute: typeof GuideRouteRoute
+    }
+    '/_guide/guide/start': {
+      id: '/_guide/guide/start'
+      path: '/guide/start'
+      fullPath: '/guide/start'
+      preLoaderRoute: typeof GuideGuideStartRouteImport
+      parentRoute: typeof GuideRouteRoute
     }
   }
 }
@@ -94,9 +147,24 @@ const ComponentsRouteRouteWithChildren = ComponentsRouteRoute._addFileChildren(
   ComponentsRouteRouteChildren,
 )
 
+interface GuideRouteRouteChildren {
+  GuideGuideRoutesRoute: typeof GuideGuideRoutesRoute
+  GuideGuideStartRoute: typeof GuideGuideStartRoute
+}
+
+const GuideRouteRouteChildren: GuideRouteRouteChildren = {
+  GuideGuideRoutesRoute: GuideGuideRoutesRoute,
+  GuideGuideStartRoute: GuideGuideStartRoute,
+}
+
+const GuideRouteRouteWithChildren = GuideRouteRoute._addFileChildren(
+  GuideRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ComponentsRouteRoute: ComponentsRouteRouteWithChildren,
+  GuideRouteRoute: GuideRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
