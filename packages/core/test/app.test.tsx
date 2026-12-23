@@ -15,9 +15,10 @@ const locales = { zh: '中文' }
 const accents = { gray: { label: { zh: '灰' }, color: 'gray' } }
 const views = {
   pending: () => '加载中',
-  error: ({ error, retry }: { error: Error; retry: () => void }) => (
-    <button onClick={retry}>{error.message}</button>
-  ),
+  error: function Failed({ error, retry }: { error: Error; retry: () => void }) {
+    const { can } = useAccess()
+    return can('public') && <button onClick={retry}>{error.message}</button>
+  },
   notFound: () => '没有这个页面',
   forbidden: () => '没有权限',
 }
