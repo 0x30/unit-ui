@@ -32,7 +32,11 @@ function Orders() {
   return useAccess().can('orders.refund') ? '订单列表，可退款' : '订单列表'
 }
 
-function open(url: string, init: () => Promise<{ permissions: string[] } | null>) {
+function open(
+  url: string,
+  init: () => Promise<{ permissions: string[] } | null>,
+  basepath?: string,
+) {
   const loadOrders = vi.fn()
   const root = createAppRoot(Layout)
   const login = createRoute({
@@ -60,6 +64,7 @@ function open(url: string, init: () => Promise<{ permissions: string[] } | null>
     signIn: '/login',
     views,
     history: createMemoryHistory({ initialEntries: [url] }),
+    basepath,
   })
   const container = document.createElement('div')
   createRoot(container).render(<RouterProvider router={app.router} />)
@@ -76,6 +81,29 @@ test('未登录时转到登录页并带上原地址，不加载数据', async ()
   })
   expect(loadOrders).not.toHaveBeenCalled()
 })
+
+test('登录后回到原来的页面，退出后转到登录页', async () => {
+  let session: { permissions: string[] } | null = null
+  const { app, shows } = open('/unit-ui/orders?page=2', async () => session, '/unit-ui')
+  await shows('[]登录页')
+  session = { permissions: ['orders.read'] }
+  await app.refresh()
+  await shows('[首页 订单]订单列表')
+  expect(app.router.history.location.href).toBe('/unit-ui/orders?page=2')
+  session = null
+  await app.refresh()
+  await shows('[]登录页')
+})
+
+test.each(['https://evil.com', '//evil.com', '/\\evil.com', '/\t/evil.com', 'javascript:alert(1)'])(
+  '登录后不会跳到站外：%j',
+  async (target) => {
+    const url = '/login?redirect=' + encodeURIComponent(target)
+    const { app, shows } = open(url, async () => ({ permissions: [] }))
+    await shows('[首页]欢迎')
+    expect(app.router.history.location.href).toBe('/')
+  },
+)
 
 test('没有权限时保留布局和地址，不加载数据', async () => {
   const { app, loadOrders, shows } = open('/orders', async () => ({ permissions: [] }))

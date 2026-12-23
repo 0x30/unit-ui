@@ -30,17 +30,26 @@ interface AppContext {
 
 interface GuardOptions {
   context: AppContext
-  location: { href: string }
-  matches: readonly { staticData: { access: Requirement } }[]
+  location: { href: string; search: { redirect?: unknown } }
+  matches: readonly { fullPath: string; staticData: { access: Requirement } }[]
 }
 
 const FORBIDDEN = 'forbidden'
+
+/** 只认站内地址，避免有人用登录链接把用户带到外部网站。 */
+const isInternal = (href: unknown): href is string =>
+  typeof href === 'string' && /^\/(?![\s/\\])/.test(href)
 
 /** 每次跳转先检查整条路由，通过后才执行页面的 loader。 */
 async function guard({ context, location, matches }: GuardOptions): Promise<void> {
   const { session, signIn, refresh } = context
   // refresh 会带着登录信息重新加载，这一次加载随之作废
   if (session === undefined) return refresh()
+  // 已登录的人不停在登录页
+  if (session && matches.at(-1)?.fullPath === signIn) {
+    const { redirect: target } = location.search
+    throw redirect({ href: isInternal(target) ? target : '/' })
+  }
   if (matches.every(({ staticData }) => can(session, staticData.access))) return
   if (session) throw notFound({ data: FORBIDDEN })
   throw redirect({ to: signIn, search: { redirect: location.href } })
@@ -58,7 +67,7 @@ export interface AppOptions<TRouteTree extends AnyRoute> {
   routeTree: TRouteTree
   /** 取当前登录信息，未登录返回 null。 */
   init: () => Promise<Session | null>
-  /** 登录页。未登录的访问会转到这里，原地址放在 redirect 参数里。 */
+  /** 登录页。未登录的访问会转到这里，登录后调用 refresh 就会回到原地址。 */
   signIn: RouteById<TRouteTree, RouteIds<TRouteTree>>['fullPath']
   views: {
     pending: ComponentType
