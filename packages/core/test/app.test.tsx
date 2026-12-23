@@ -39,7 +39,7 @@ function Orders() {
 function open(
   url: string,
   init: () => Promise<{ permissions: string[] } | null>,
-  basepath?: string,
+  options: { basepath?: string; signIn?: '/login' } = {},
 ) {
   const loadOrders = vi.fn()
   const root = createAppRoot(Layout)
@@ -71,7 +71,7 @@ function open(
     accents,
     views,
     history: createMemoryHistory({ initialEntries: [url] }),
-    basepath,
+    ...options,
   })
   const container = document.createElement('div')
   createRoot(container).render(<RouterProvider router={app.router} />)
@@ -91,7 +91,9 @@ test('未登录时转到登录页并带上原地址，不加载数据', async ()
 
 test('登录后回到原来的页面，退出后转到登录页', async () => {
   let session: { permissions: string[] } | null = null
-  const { app, shows } = open('/unit-ui/orders?page=2', async () => session, '/unit-ui')
+  const { app, shows } = open('/unit-ui/orders?page=2', async () => session, {
+    basepath: '/unit-ui',
+  })
   await shows('[]登录页')
   session = { permissions: ['orders.read'] }
   await app.refresh()
@@ -115,6 +117,13 @@ test.each(['https://evil.com', '//evil.com', '/\\evil.com', '/\t/evil.com', 'jav
 test('没有权限时保留布局和地址，不加载数据', async () => {
   const { app, loadOrders, shows } = open('/orders', async () => ({ permissions: [] }))
   await shows('[首页]没有权限')
+  expect(app.router.state.location.pathname).toBe('/orders')
+  expect(loadOrders).not.toHaveBeenCalled()
+})
+
+test('没有登录页的应用，未登录时直接提示没有权限', async () => {
+  const { app, loadOrders, shows } = open('/orders', async () => null, { signIn: undefined })
+  await shows('[]没有权限')
   expect(app.router.state.location.pathname).toBe('/orders')
   expect(loadOrders).not.toHaveBeenCalled()
 })

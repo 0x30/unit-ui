@@ -33,7 +33,7 @@ import type { Accents } from './theme.tsx'
 interface AppContext {
   /** undefined 表示还没执行 init，null 表示未登录。 */
   session: Session | null | undefined
-  signIn: string
+  signIn: string | undefined
   refresh: () => Promise<void>
 }
 
@@ -60,7 +60,7 @@ async function guard({ context, location, matches }: GuardOptions): Promise<void
     throw redirect({ href: isInternal(target) ? target : '/' })
   }
   if (matches.every(({ staticData }) => can(session, staticData.access))) return
-  if (session) throw notFound({ data: FORBIDDEN })
+  if (session || !signIn) throw notFound({ data: FORBIDDEN })
   throw redirect({ to: signIn, search: { redirect: location.href } })
 }
 
@@ -80,8 +80,11 @@ export interface AppOptions<TRouteTree extends AnyRoute> {
   routeTree: TRouteTree
   /** 取当前登录信息，未登录返回 null。 */
   init: () => Promise<Session | null>
-  /** 登录页。未登录的访问会转到这里，登录后调用 refresh 就会回到原地址。 */
-  signIn: RouteById<TRouteTree, RouteIds<TRouteTree>>['fullPath']
+  /**
+   * 登录页。未登录的访问会转到这里，登录后调用 refresh 就会回到原地址。
+   * 没有登录页的应用不用写。
+   */
+  signIn?: RouteById<TRouteTree, RouteIds<TRouteTree>>['fullPath']
   locales: Locales
   accents: Accents
   views: {
