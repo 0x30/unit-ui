@@ -1,10 +1,8 @@
 import { Link, Outlet } from '@tanstack/react-router'
 import { createAppRoot, useAccess, useI18n, useMenu } from '@unit/core'
 import type { MenuItem } from '@unit/core'
-import { Button } from '@unit/ui'
-import { LocaleSelect } from '@/locale-select.tsx'
+import { Button, LocaleSelect, ThemeSelect } from '@unit/ui'
 import { signOut } from '@/session.ts'
-import { ThemeSelect } from '@/theme-select.tsx'
 
 export const Route = createAppRoot(Layout)
 
