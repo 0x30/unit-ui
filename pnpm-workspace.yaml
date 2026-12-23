@@ -8,8 +8,9 @@ catalog:
   '@tanstack/router-plugin': ^1.170.1
   '@types/node': ^24.0.0
   '@types/react': ^19.0.0
-  '@types/react-dom': ^19.0.0
+  '@types/react-dom': ^19.3.0
   '@vitejs/plugin-react': ^6.0.0
+  happy-dom: ^21.0.4
   lucide-react: ^1.0.0
   oxlint: ^1.0.0
   react: ^19.3.0

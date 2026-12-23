@@ -1,0 +1,116 @@
+import {
+  createRootRouteWithContext,
+  createRouter,
+  notFound,
+  redirect,
+  rootRouteId,
+  useRouteContext,
+  useRouter,
+} from '@tanstack/react-router'
+import type {
+  AnyRoute,
+  RouteById,
+  RouteComponent,
+  RouteIds,
+  RouterHistory,
+} from '@tanstack/react-router'
+import type { ComponentType } from 'react'
+import { can } from './access.ts'
+import type { Requirement } from './access.ts'
+import { buildMenu } from './menu.ts'
+import type { MenuItem } from './menu.ts'
+import type { Session } from './register.ts'
+
+interface AppContext {
+  /** undefined 表示还没执行 init，null 表示未登录。 */
+  session: Session | null | undefined
+  signIn: string
+  refresh: () => Promise<void>
+}
+
+interface GuardOptions {
+  context: AppContext
+  location: { href: string }
+  matches: readonly { staticData: { access: Requirement } }[]
+}
+
+const FORBIDDEN = 'forbidden'
+
+/** 每次跳转先检查整条路由，通过后才执行页面的 loader。 */
+async function guard({ context, location, matches }: GuardOptions): Promise<void> {
+  const { session, signIn, refresh } = context
+  // refresh 会带着登录信息重新加载，这一次加载随之作废
+  if (session === undefined) return refresh()
+  if (matches.every(({ staticData }) => can(session, staticData.access))) return
+  if (session) throw notFound({ data: FORBIDDEN })
+  throw redirect({ to: signIn, search: { redirect: location.href } })
+}
+
+/** 根路由必须用它创建，权限检查就挂在这里。 */
+export const createAppRoot = (component: RouteComponent) =>
+  createRootRouteWithContext<AppContext>()({
+    component,
+    beforeLoad: guard,
+    staticData: { access: 'public' },
+  })
+
+export interface AppOptions<TRouteTree extends AnyRoute> {
+  routeTree: TRouteTree
+  /** 取当前登录信息，未登录返回 null。 */
+  init: () => Promise<Session | null>
+  /** 登录页。未登录的访问会转到这里，原地址放在 redirect 参数里。 */
+  signIn: RouteById<TRouteTree, RouteIds<TRouteTree>>['fullPath']
+  views: {
+    pending: ComponentType
+    error: ComponentType<{ error: Error; retry: () => void }>
+    notFound: ComponentType
+    forbidden: ComponentType
+  }
+  basepath?: string
+  history?: RouterHistory
+}
+
+export function createApp<TRouteTree extends AnyRoute>(options: AppOptions<TRouteTree>) {
+  const { routeTree, init, signIn, views, ...routerOptions } = options
+  if (routeTree.options.beforeLoad !== guard) {
+    throw new Error('根路由要用 createAppRoot 创建，否则权限检查不会生效')
+  }
+  const { pending, error: Failed, notFound: NotFound, forbidden: Forbidden } = views
+
+  /** 重新执行 init，再按新的登录信息检查当前页面。登录后、权限变化后调用。 */
+  async function refresh(): Promise<void> {
+    const session = await init()
+    router.update({
+      ...router.options,
+      context: { session, signIn, refresh },
+    } as Parameters<typeof router.update>[0])
+    await router.invalidate()
+  }
+
+  const router = createRouter({
+    ...routerOptions,
+    routeTree,
+    context: { session: undefined, signIn, refresh },
+    defaultPendingComponent: pending,
+    defaultErrorComponent: function AppError({ error }: { error: Error }) {
+      const { invalidate } = useRouter()
+      return <Failed error={error} retry={() => invalidate()} />
+    },
+    defaultNotFoundComponent: ({ data }: { data?: unknown }) =>
+      data === FORBIDDEN ? <Forbidden /> : <NotFound />,
+  } as Parameters<typeof createRouter<TRouteTree>>[0])
+
+  return { router, refresh }
+}
+
+/** 登录信息和权限判断，页面和组件都从这里取。 */
+export function useAccess() {
+  const { session = null, refresh }: AppContext = useRouteContext({ from: rootRouteId })
+  return { session, refresh, can: (requirement: Requirement) => can(session, requirement) }
+}
+
+/** 当前用户的菜单。 */
+export function useMenu(): MenuItem[] {
+  const { routeTree } = useRouter()
+  return buildMenu(routeTree, useAccess().session)
+}
