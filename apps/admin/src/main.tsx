@@ -1,0 +1,36 @@
+import { RouterProvider } from '@tanstack/react-router'
+import { createApp } from '@unit/core'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import type { access } from './access.ts'
+import { routeTree } from './routeTree.gen.ts'
+import { init } from './session.ts'
+import { views } from './views.tsx'
+
+const { router } = createApp({
+  routeTree,
+  init,
+  signIn: '/login',
+  views,
+  basepath: import.meta.env.BASE_URL,
+})
+
+declare module '@unit/core' {
+  interface Register {
+    access: typeof access
+    init: typeof init
+    locales: readonly ['zh', 'en']
+  }
+}
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router
+  }
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+)
