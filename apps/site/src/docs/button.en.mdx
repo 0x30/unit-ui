@@ -1,0 +1,41 @@
+import Access from './button/access.tsx'
+import accessCode from './button/access.tsx?code'
+import Basic from './button/basic.tsx'
+import basicCode from './button/basic.tsx?code'
+import Icon from './button/icon.tsx'
+import iconCode from './button/icon.tsx?code'
+
+# Button
+
+Runs an action. To go to another page, use a link.
+
+<Demo code={basicCode}>
+  <Basic />
+</Demo>
+
+Use one primary button per area. Label it with what happens: “Save”, not “OK”.
+
+## Access
+
+Set `access` to the permission the action needs. People without it don’t see the button. Switch the account at the top to Support and the button below disappears.
+
+<Demo code={accessCode}>
+  <Access />
+</Demo>
+
+## With an icon
+
+Put the icon before the text. It is sized for you. Icons come from [Lucide](https://lucide.dev/icons).
+
+<Demo code={iconCode}>
+  <Icon />
+</Demo>
+
+## Props
+
+| Prop | Values | Description |
+| --- | --- | --- |
+| `variant` | `'primary'` | The main action. Leave it out for a regular button |
+| `access` | A permission code, `'signedIn'` or `'public'` | Who can see it. Everyone, if left out |
+
+Everything else works like a native `button`, including `onClick` and `disabled`. To submit a form, set `type="submit"`.

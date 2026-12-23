@@ -1,0 +1,41 @@
+import Access from './button/access.tsx'
+import accessCode from './button/access.tsx?code'
+import Basic from './button/basic.tsx'
+import basicCode from './button/basic.tsx?code'
+import Icon from './button/icon.tsx'
+import iconCode from './button/icon.tsx?code'
+
+# 按钮
+
+点一下就执行一个操作。只是换个页面时，用链接。
+
+<Demo code={basicCode}>
+  <Basic />
+</Demo>
+
+一个区域只放一个主要按钮。按钮上写清楚会发生什么，比如“保存”，不写“确定”。
+
+## 带权限的按钮
+
+`access` 写点它需要的权限，没有权限的人看不到这个按钮。在顶部把账号换成客服，下面的按钮就不见了。
+
+<Demo code={accessCode}>
+  <Access />
+</Demo>
+
+## 带图标
+
+图标放在文字前面，大小会自动配好。图标来自 [Lucide](https://lucide.dev/icons)。
+
+<Demo code={iconCode}>
+  <Icon />
+</Demo>
+
+## 属性
+
+| 属性 | 可以写 | 说明 |
+| --- | --- | --- |
+| `variant` | `'primary'` | 主要按钮。不写就是普通按钮 |
+| `access` | 权限码、`'signedIn'`、`'public'` | 谁能看到它。不写就是所有人 |
+
+其他属性和原生 `button` 一样，比如 `onClick` 和 `disabled`。用来提交表单时，写上 `type="submit"`。
