@@ -2,6 +2,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { createApp } from '@unit/core'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { accents } from './accents.ts'
 import type { access } from './access.ts'
 import { locales } from './locales.ts'
 import { routeTree } from './routeTree.gen.ts'
@@ -14,6 +15,7 @@ const { router } = createApp({
   init,
   signIn: '/login',
   locales,
+  accents,
   views,
   basepath: import.meta.env.BASE_URL,
 })

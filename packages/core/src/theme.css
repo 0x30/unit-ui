@@ -1,0 +1,92 @@
+@import '@fontsource/b612/400.css';
+@import '@fontsource/b612/700.css';
+@import '@fontsource/b612-mono/400.css';
+
+/* 全部放进 unit 层，应用自己写的样式总是优先 */
+@layer unit {
+  :root {
+    color-scheme: light dark;
+
+    /* 主题色由 ThemeProvider 写入。下面的颜色只取它的色相和鲜艳程度，深浅固定，换成什么颜色文字都看得清 */
+    --brand: gray;
+
+    /* 页面背景、面板、分隔线 */
+    --color-canvas: light-dark(
+      oklch(from var(--brand) 0.97 min(c, 0.006) h),
+      oklch(from var(--brand) 0.18 min(c, 0.012) h)
+    );
+    --color-surface: light-dark(white, oklch(from var(--brand) 0.22 min(c, 0.014) h));
+    --color-line: light-dark(
+      oklch(from var(--brand) 0.89 min(c, 0.01) h),
+      oklch(from var(--brand) 0.33 min(c, 0.016) h)
+    );
+
+    /* 正文、次要文字 */
+    --color-text: light-dark(
+      oklch(from var(--brand) 0.25 min(c, 0.02) h),
+      oklch(from var(--brand) 0.93 min(c, 0.008) h)
+    );
+    --color-muted: light-dark(
+      oklch(from var(--brand) 0.5 min(c, 0.02) h),
+      oklch(from var(--brand) 0.7 min(c, 0.016) h)
+    );
+
+    /* 主要按钮，和按钮上的文字 */
+    --color-accent: light-dark(
+      oklch(from var(--brand) 0.5 min(c, 0.15) h),
+      oklch(from var(--brand) 0.75 min(c, 0.12) h)
+    );
+    --color-on-accent: light-dark(white, oklch(from var(--brand) 0.2 min(c, 0.02) h));
+
+    /* 链接等强调文字，和选中项的背景 */
+    --color-accent-text: light-dark(
+      oklch(from var(--brand) 0.47 min(c, 0.14) h),
+      oklch(from var(--brand) 0.8 min(c, 0.11) h)
+    );
+    --color-accent-soft: light-dark(
+      oklch(from var(--brand) 0.93 min(c, 0.035) h),
+      oklch(from var(--brand) 0.3 min(c, 0.05) h)
+    );
+
+    --font-body: B612, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-code: 'B612 Mono', monospace;
+    --radius: 6px;
+  }
+
+  :root[data-mode='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-mode='dark'] {
+    color-scheme: dark;
+  }
+
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-text);
+    font: 0.875rem/1.6 var(--font-body);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  code {
+    font-family: var(--font-code);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 2px;
+  }
+}

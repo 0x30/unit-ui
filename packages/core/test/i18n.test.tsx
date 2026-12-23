@@ -44,6 +44,7 @@ function open(languages: string[], url = '/') {
     init: async () => null,
     signIn: '/',
     locales: { zh: '中文', en: 'English' },
+    accents: { gray: { label: { zh: '灰', en: 'Gray' }, color: 'gray' } },
     views: { pending: () => null, error: () => null, notFound: Missing, forbidden: () => null },
     history: createMemoryHistory({ initialEntries: [url] }),
   })

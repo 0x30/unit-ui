@@ -6,6 +6,12 @@ settings:
 
 catalogs:
   default:
+    '@fontsource/b612':
+      specifier: ^5.3.1
+      version: 5.3.1
+    '@fontsource/b612-mono':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@playwright/test':
       specifier: ^1.66.0
       version: 1.66.1
@@ -104,6 +110,13 @@ importers:
         version: 8.4.5(@types/node@24.19.5)(jiti@2.7.0)
 
   packages/core:
+    dependencies:
+      '@fontsource/b612':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource/b612-mono':
+        specifier: 'catalog:'
+        version: 5.3.1
     devDependencies:
       '@tanstack/react-router':
         specifier: 'catalog:'
@@ -201,6 +214,12 @@ packages:
   '@babel/types@7.29.20':
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
+
+  '@fontsource/b612-mono@5.3.1':
+    resolution: {integrity: sha512-p2HeU6635VTmoCntMHDGeGHLiP5b0Mv7NSNDYy5aN1sKWmwhmOiou8EPI4qRyjpGCuVvJFUZLf5/EmuHNxa2Ag==}
+
+  '@fontsource/b612@5.3.1':
+    resolution: {integrity: sha512-Vq7gDC4OlNDArQNBNa/6Uy57ft6eOVfUwTnzDGt4n2pbYQ5zV/LrQNG62C21SFGk/CaILbsTpUBg0J3eyKo7Mg==}
 
   '@jridgewell/gen-mapping@0.3.12':
     resolution: {integrity: sha512-OuLGC46TjB5BbN1dH8JULVVZY4WTdkF7tV9Ys6wLL1rubZnCMstOhNHueU5bLCrnRuDhKPDM4g6sw4Bel5Gzqg==}
@@ -1309,6 +1328,10 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
+
+  '@fontsource/b612-mono@5.3.1': {}
+
+  '@fontsource/b612@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.12':
     dependencies:

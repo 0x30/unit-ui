@@ -25,5 +25,9 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@fontsource/b612": "catalog:",
+    "@fontsource/b612-mono": "catalog:"
   }
 }

@@ -12,6 +12,7 @@ import { createApp, createAppRoot, useAccess, useMenu } from '../src/app.tsx'
 
 const name = { zh: '后台' }
 const locales = { zh: '中文' }
+const accents = { gray: { label: { zh: '灰' }, color: 'gray' } }
 const views = {
   pending: () => '加载中',
   error: ({ error, retry }: { error: Error; retry: () => void }) => (
@@ -66,6 +67,7 @@ function open(
     init,
     signIn: '/login',
     locales,
+    accents,
     views,
     history: createMemoryHistory({ initialEntries: [url] }),
     basepath,
@@ -158,12 +160,12 @@ test('init 失败时显示错误，重试后恢复', async () => {
 test('根路由没用 createAppRoot 时直接报错', () => {
   const routeTree = createRootRoute({ staticData: { access: 'public' } })
   expect(() =>
-    createApp({ name, routeTree, init: async () => null, signIn: '/', locales, views }),
+    createApp({ name, routeTree, init: async () => null, signIn: '/', locales, accents, views }),
   ).toThrow('createAppRoot')
 })
 
 test('登录页地址写错通不过类型检查', () => {
   const routeTree = createAppRoot(Layout)
   // @ts-expect-error 没有 /signin 这个页面
-  createApp({ name, routeTree, init: async () => null, signIn: '/signin', locales, views })
+  createApp({ name, routeTree, init: async () => null, signIn: '/signin', locales, accents, views })
 })

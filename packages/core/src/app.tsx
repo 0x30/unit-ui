@@ -27,6 +27,8 @@ import type { Locales } from './i18n.tsx'
 import { buildMenu } from './menu.ts'
 import type { MenuItem } from './menu.ts'
 import type { Session, Text } from './register.ts'
+import { ThemeProvider } from './theme.tsx'
+import type { Accents } from './theme.tsx'
 
 interface AppContext {
   /** undefined 表示还没执行 init，null 表示未登录。 */
@@ -81,6 +83,7 @@ export interface AppOptions<TRouteTree extends AnyRoute> {
   /** 登录页。未登录的访问会转到这里，登录后调用 refresh 就会回到原地址。 */
   signIn: RouteById<TRouteTree, RouteIds<TRouteTree>>['fullPath']
   locales: Locales
+  accents: Accents
   views: {
     pending: ComponentType
     error: ComponentType<{ error: Error; retry: () => void }>
@@ -105,7 +108,7 @@ function DocumentTitle({ name }: { name: Text }) {
 }
 
 export function createApp<TRouteTree extends AnyRoute>(options: AppOptions<TRouteTree>) {
-  const { name, routeTree, init, signIn, locales, views, ...routerOptions } = options
+  const { name, routeTree, init, signIn, locales, accents, views, ...routerOptions } = options
   if (routeTree.options.beforeLoad !== guard) {
     throw new Error('根路由要用 createAppRoot 创建，否则权限检查不会生效')
   }
@@ -127,8 +130,10 @@ export function createApp<TRouteTree extends AnyRoute>(options: AppOptions<TRout
     context: { session: undefined, signIn, refresh },
     InnerWrap: ({ children }: { children: ReactNode }) => (
       <I18nProvider locales={locales}>
-        <DocumentTitle name={name} />
-        {children}
+        <ThemeProvider accents={accents}>
+          <DocumentTitle name={name} />
+          {children}
+        </ThemeProvider>
       </I18nProvider>
     ),
     defaultPendingComponent: pending,
